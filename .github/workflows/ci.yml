@@ -1,0 +1,97 @@
+name: Validate Repository
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile Python script
+        run: python3 -m py_compile scripts/sync_drive.py
+
+      - name: Validate index.html embedded flow data & links
+        run: |
+          python3 - <<'PY'
+          import json, re, sys
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          if "gstatic.com/antigravity" in html:
+              sys.exit("ERROR: index.html still references private Antigravity CDN")
+
+          m = re.search(r'<script id="flow-data" type="application/json">(.*?)</script>', html, re.S)
+          if not m:
+              sys.exit("ERROR: Missing #flow-data JSON block in index.html")
+
+          raw = m.group(1)
+          if "</" in raw:
+              sys.exit("ERROR: Unescaped </ found inside #flow-data JSON")
+
+          data = json.loads(raw)
+          examples = data.get("examples", [])
+          skills = data.get("skills", [])
+          assert examples, "Expected at least one example flow"
+          assert len(skills) == 5, f"Expected 5 repo skills, got {len(skills)}"
+
+          for ex in examples:
+              ids = {n["id"] for n in ex["nodes"]}
+              for n in ex["nodes"]:
+                  assert 0 <= n["x"] <= 1440 - 192, f"x out of bounds: {ex['id']}/{n['id']}"
+                  assert 0 <= n["y"] <= 640 - 88, f"y out of bounds: {ex['id']}/{n['id']}"
+              for e in ex["edges"]:
+                  assert e["from"] in ids and e["to"] in ids, f"Dangling edge in {ex['id']}: {e}"
+
+          print(f"OK: {len(examples)} example flows and {len(skills)} skills validated")
+          PY
+
+      - name: Generic secret & private-path scan
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          from pathlib import Path
+
+          patterns = [
+              (r"hooks\.zapier\.com/\S+", "Zapier webhook URL"),
+              (r"/opt/antigravity/tokens", "Token directory path"),
+              (r"/home/antigravity", "Private VM home path"),
+              (r"ghp_[A-Za-z0-9]{20,}", "GitHub personal access token"),
+              (r"github_pat_[A-Za-z0-9_]{20,}", "GitHub fine-grained token"),
+              (r"AIza[0-9A-Za-z\-_]{35}", "Google API key"),
+              (r"[a-zA-Z0-9._%+\-]+@(gmail|outlook|yahoo|hotmail)\.com", "Personal email address"),
+              (r"docs\.google\.com/spreadsheets/d/[A-Za-z0-9\-_]{25,}", "Concrete Google Sheet ID URL"),
+              (r"drive\.google\.com/drive/folders/[A-Za-z0-9\-_]{20,}", "Concrete Google Drive folder ID URL"),
+          ]
+
+          skip = {".git", ".github"}
+          hits = []
+          for p in Path(".").rglob("*"):
+              if not p.is_file():
+                  continue
+              if any(part in skip for part in p.parts):
+                  continue
+              try:
+                  text = p.read_text(encoding="utf-8")
+              except UnicodeDecodeError:
+                  continue
+              for rx, label in patterns:
+                  for m in re.finditer(rx, text):
+                      hits.append(f"{p}: {label} -> {m.group(0)[:60]}")
+
+          if hits:
+              print("ERROR: Potential sensitive data found:")
+              for h in hits:
+                  print(" -", h)
+              sys.exit(1)
+          print("OK: No generic secret or private-path patterns found")
+          PY

@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automated YouTube &amp; Instagram Channel — Interactive Workflow Map</title>
+  <meta name="description" content="Visual, zero-dependency workflow builder for running an automated YouTube Shorts and Instagram Reels channel." />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --content: #f1f5f9;
+      --sidebar: #f8fafc;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --placeholder: #94a3b8;
+      --secondary: #e2e8f0;
+      --code-fg: #1e293b;
+      --primary: #7c3aed;
+      --danger: #e11d48;
+      --success: #059669;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 20px -6px rgba(15, 23, 42, 0.16);
+      --shadow-xl: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+      --overlay: rgba(15, 23, 42, 0.48);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --content: #0f172a;
+      --sidebar: #111827;
+      --card: #1e293b;
+      --card-border: #334155;
+      --border: #334155;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --placeholder: #64748b;
+      --secondary: #334155;
+      --code-fg: #e2e8f0;
+      --primary: #8b5cf6;
+      --danger: #fb7185;
+      --success: #34d399;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 24px -6px rgba(0, 0, 0, 0.55);
+      --shadow-xl: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+      --overlay: rgba(2, 6, 23, 0.7);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* App Shell */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      box-shadow: var(--shadow-sm);
+    }
+    .flow-name-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fg);
+      padding: 2px 4px;
+      min-width: 140px;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .flow-name-input:focus {
+      outline: none;
+      border-bottom-color: var(--primary);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .control-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn, .select-input {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      transition: opacity 120ms ease, background 120ms ease, border-color 120ms ease;
+    }
+    .btn:hover, .select-input:hover { opacity: 0.88; }
+    .select-input:focus, .field-input:focus, .field-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .btn-primary {
+      border: none;
+      color: #ffffff;
+      font-weight: 600;
+      padding: 7px 12px;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-solid-accent {
+      border: none;
+      color: #ffffff;
+      font-weight: 600;
+      background: #7c3aed;
+    }
+    .btn-danger { color: var(--danger); }
+    .btn-link { text-decoration: none; }
+    .btn-full { width: 100%; justify-content: center; }
+    .btn-sm { padding: 4px 8px; }
+    .btn-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Toggle Switch */
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-track {
+      width: 32px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--border);
+      position: relative;
+      transition: background 150ms ease;
+      flex-shrink: 0;
+    }
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 150ms ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    input:checked + .toggle-track { background: #7c3aed; }
+    input:checked + .toggle-track::after { transform: translateX(14px); }
+
+    /* Dropdown Menu */
+    .menu-wrap { position: relative; }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .chev { transform: rotate(90deg); }
+    .chev { transition: transform 150ms ease; display: inline-block; color: var(--muted); }
+    .dropdown-panel {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      width: 152px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: var(--shadow-md);
+      padding: 4px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .dropdown-item {
+      width: 100%;
+      text-align: left;
+      padding: 6px 10px;
+      font-size: 12px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--fg);
+    }
+    .dropdown-item:hover { background: var(--secondary); }
+    .dropdown-item.danger { color: var(--danger); }
+
+    /* Add-Step Palette Bar */
+    .palette-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--sidebar);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .palette-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+    .palette-items {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .palette-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: grab;
+      flex-shrink: 0;
+      transition: opacity 120ms ease, transform 120ms ease;
+    }
+    .palette-chip:hover { opacity: 0.86; transform: translateY(-1px); }
+    .palette-chip:active { cursor: grabbing; }
+    .palette-tip {
+      margin-left: auto;
+      padding-left: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    /* Skills Drawer */
+    .skills-drawer {
+      width: 260px;
+      border-right: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .drawer-header {
+      padding: 12px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .drawer-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 2px 4px;
+    }
+    .link-btn:hover { color: var(--fg); }
+    .skills-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .skill-group {
+      border-radius: 7px;
+      border: 1px solid var(--card-border);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .skill-group-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--secondary);
+    }
+    .skill-group-count {
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .skill-group-body {
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .skill-item {
+      width: 100%;
+      text-align: left;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: grab;
+    }
+    .skill-item:hover {
+      border-color: #c026d3;
+      background: var(--card);
+    }
+    .skill-item-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .skill-item-name {
+      font-size: 12px;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .skill-item-desc {
+      font-size: 11px;
+      color: var(--muted);
+      padding-left: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Canvas */
+    .canvas-scroller {
+      flex: 1;
+      position: relative;
+      background: var(--content);
+      overflow: auto;
+      min-height: 540px;
+    }
+    .canvas-stage {
+      position: relative;
+      width: 1440px;
+      height: 640px;
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .edges-svg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .edges-layer { pointer-events: auto; }
+    .nodes-layer { position: absolute; inset: 0; }
+
+    .node-card {
+      position: absolute;
+      border-radius: 12px;
+      border: 1.5px solid;
+      border-top-width: 4px;
+      background: var(--card);
+      padding: 10px;
+      box-shadow: var(--shadow-sm);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: box-shadow 140ms ease, border-color 140ms ease;
+    }
+    .node-card:hover { box-shadow: var(--shadow-md); }
+    .node-card:active { cursor: grabbing; }
+    .node-card.selected {
+      box-shadow: 0 0 0 2.5px var(--node-accent, var(--primary)), var(--shadow-md);
+    }
+    .node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .node-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .node-hidden-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      opacity: 0.5;
+    }
+    .node-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fg);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .node-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .node-extra {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--card-border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .node-skill-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .port-dot {
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--card);
+      cursor: crosshair;
+      box-shadow: var(--shadow-sm);
+      touch-action: none;
+      padding: 0;
+      transition: transform 120ms ease;
+    }
+    .port-dot:hover { transform: translateY(-50%) scale(1.3); }
+    .in-port {
+      position: absolute;
+      left: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid;
+      background: var(--card);
+      pointer-events: none;
+    }
+
+    .edge-path {
+      cursor: pointer;
+      transition: stroke-width 120ms ease, stroke 120ms ease, opacity 120ms ease;
+    }
+    .edge-path:hover {
+      stroke: #e11d48 !important;
+      stroke-width: 3.5 !important;
+      opacity: 1 !important;
+    }
+    .edge-pill { cursor: pointer; }
+
+    .connect-banner {
+      position: sticky;
+      bottom: 12px;
+      left: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      margin: 0 0 12px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--primary);
+      background: var(--card);
+      font-size: 12px;
+      box-shadow: var(--shadow-md);
+    }
+    .empty-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      padding: 24px;
+    }
+    .empty-card {
+      text-align: center;
+      max-width: 280px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .empty-card p { margin: 0; }
+    .empty-card .sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    /* Inspector */
+    .inspector {
+      width: 288px;
+      border-left: 1px solid var(--border);
+      background: var(--card);
+      padding: 16px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .insp-stack { display: flex; flex-direction: column; gap: 14px; }
+    .insp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .insp-actions { display: flex; align-items: center; gap: 4px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field-label { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .field-input, .field-textarea, .field-select {
+      width: 100%;
+      padding: 6px 9px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+    }
+    .field-input::placeholder, .field-textarea::placeholder { color: var(--placeholder); }
+    .field-textarea { resize: vertical; }
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .swatch-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+      color: var(--fg);
+    }
+    .swatch-btn:hover { opacity: 0.9; }
+    .accordion {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .accordion-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .accordion-body {
+      padding: 8px 10px 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .outgoing-list { display: flex; flex-direction: column; gap: 6px; }
+    .outgoing-row {
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+    .outgoing-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .outgoing-target {
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .connect-row { display: flex; gap: 6px; }
+    .connect-row .field-select { flex: 1; min-width: 0; }
+    .muted-italic { font-size: 12px; color: var(--muted); font-style: italic; margin: 0; }
+
+    /* Footer */
+    .app-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .footer-right { display: flex; align-items: center; gap: 12px; }
+    .footer-link { color: var(--muted); text-decoration: none; }
+    .footer-link:hover { color: var(--fg); text-decoration: underline; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: var(--overlay);
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      overflow: hidden;
+      box-shadow: var(--shadow-xl);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { margin: 0; font-size: 14px; font-weight: 600; }
+    .modal-body {
+      padding: 16px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .export-textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--code-fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      resize: none;
+    }
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--sidebar);
+    }
+    .copy-feedback { font-size: 12px; font-weight: 600; color: var(--success); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 40px;
+      right: 16px;
+      z-index: 60;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+    }
+
+    @media (max-width: 1024px) {
+      .palette-tip { display: none; }
+    }
+    @media (max-width: 767px) {
+      .workspace { flex-direction: column; }
+      .skills-drawer {
+        width: 100%;
+        max-height: 42vh;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .inspector {
+        width: 100%;
+        max-height: 46vh;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      .canvas-scroller { min-height: 420px; }
+      .control-label.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <script id="flow-data" type="application/json">
+  {
+    "name": "Automated YT & IG Channel",
+    "skills": [
+      { "name": "gemini-share-downloader", "description": "Download videos or ZIPs from a Gemini link.", "category": "Intake" },
+      { "name": "media-tag-cleaner", "description": "Losslessly strip hidden file metadata tags.", "category": "Cleanup" },
+      { "name": "gdrive-batch-sync", "description": "Sync cleaned files to Drive without duplicates.", "category": "Storage" },
+      { "name": "zapier-sheets-tracker", "description": "Audit Zapier runs and log status safely.", "category": "Publishing & Tracking" },
+      { "name": "mahabharata-ingest-and-clean", "description": "Full case-study pipeline for episodic Reels.", "category": "Case Study" }
+    ],
+    "examples": [
+      {
+        "id": "yt-ig-default",
+        "name": "Automated YT & IG Channel",
+        "nodes": [
+          {
+            "id": "a1",
+            "type": "trigger",
+            "title": "New Video Batch",
+            "desc": "Bring in fresh Shorts & Reels.",
+            "details": "Start from a shared Gemini link (always request a fresh snapshot URL), Kling AI, Runway, or local renders.",
+            "x": 36, "y": 196
+          },
+          {
+            "id": "a2",
+            "type": "skill",
+            "skillName": "gemini-share-downloader",
+            "title": "Download & Unzip",
+            "desc": "Save and verify batch files.",
+            "details": "Prefer split ZIPs under ~100 MB, verify with unzip -t, skip already-owned archives, and deduplicate retry downloads by byte size.",
+            "x": 260, "y": 196
+          },
+          {
+            "id": "a3",
+            "type": "skill",
+            "skillName": "media-tag-cleaner",
+            "title": "Clean Metadata",
+            "desc": "Strip hidden file tags safely.",
+            "details": "Run Mohit-0011/media-tag-remover inspect + ffprobe HDR/subtitle check -> clean (--faststart --strip-sei if non-HDR) -> check (warn, do not block). Pixel watermarks like SynthID stay.",
+            "x": 484, "y": 196
+          },
+          {
+            "id": "a4",
+            "type": "decision",
+            "title": "Already in Drive?",
+            "desc": "Check before syncing files.",
+            "details": "Snapshot your target Drive folder first and abort if duplicate filenames exist. Avoid in-place updates during scheduled publish minutes.",
+            "x": 708, "y": 196
+          },
+          {
+            "id": "a5",
+            "type": "approval",
+            "title": "Confirm Replace",
+            "desc": "Ask before updating old files.",
+            "details": "Wait for approval before calling gdrive mutate update in-place (keeps existing Drive file IDs and automation links intact).",
+            "x": 932, "y": 96
+          },
+          {
+            "id": "a6",
+            "type": "skill",
+            "skillName": "gdrive-batch-sync",
+            "title": "Sync to Drive",
+            "desc": "Upload new cleaned videos.",
+            "details": "Run scripts/sync_drive.py (--dry-run first) with 1.5s spacing, 403/429 exponential backoff (10s-60s), and byte-size verification.",
+            "x": 932, "y": 296
+          },
+          {
+            "id": "a7",
+            "type": "action",
+            "title": "Publish & Review",
+            "desc": "Auto-post & track weekly.",
+            "details": "Zapier Auto Publish (10 steps: temp Drive link -> Zernio / Buffer / API -> revoke link -> log) posts to YT Shorts & IG Reels; Weekly Analytics scores top tags and timing.",
+            "x": 1156, "y": 196
+          }
+        ],
+        "edges": [
+          { "id": "ae1", "from": "a1", "to": "a2", "label": "" },
+          { "id": "ae2", "from": "a2", "to": "a3", "label": "" },
+          { "id": "ae3", "from": "a3", "to": "a4", "label": "" },
+          { "id": "ae4", "from": "a4", "to": "a5", "label": "Yes" },
+          { "id": "ae5", "from": "a4", "to": "a6", "label": "No" },
+          { "id": "ae6", "from": "a5", "to": "a7", "label": "Approved" },
+          { "id": "ae7", "from": "a6", "to": "a7", "label": "Synced" }
+        ]
+      },
+      {
+        "id": "maha-simple",
+        "name": "Mahabharata Reels (Simple)",
+        "nodes": [
+          {
+            "id": "n1",
+            "type": "trigger",
+            "title": "Paste Link",
+            "desc": "Share your new Gemini link.",
+            "details": "Share links are frozen snapshots, so always paste a fresh share.gemini.google URL for each new batch.",
+            "x": 36, "y": 196
+          },
+          {
+            "id": "n2",
+            "type": "skill",
+            "skillName": "gemini-share-downloader",
+            "title": "Get Videos",
+            "desc": "Download & unzip new episodes.",
+            "details": "Prefer ZIP cards under ~100 MB, verify with unzip -t, skip old ZIPs, and fall back to single MP4 downloads if no ZIP card appears.",
+            "x": 260, "y": 196
+          },
+          {
+            "id": "n3",
+            "type": "skill",
+            "skillName": "media-tag-cleaner",
+            "title": "Clean Tags",
+            "desc": "Remove hidden metadata tags.",
+            "details": "Run Mohit-0011/media-tag-remover inspect + ffprobe HDR/subtitle check. Clean losslessly into a separate folder (--faststart --strip-sei if non-HDR). Note: pixel signals like SynthID remain.",
+            "x": 484, "y": 196
+          },
+          {
+            "id": "n4",
+            "type": "decision",
+            "title": "Already in Drive?",
+            "desc": "Check for existing episode files.",
+            "details": "Snapshot the episode folder and check scheduled publish hours (case-study example: 8,11,14,17,20,23 IST). Abort if duplicate filenames exist.",
+            "x": 708, "y": 196
+          },
+          {
+            "id": "n5",
+            "type": "approval",
+            "title": "Ask Me First",
+            "desc": "Confirm replacing old videos.",
+            "details": "Pause for approval before replacing existing episode files in-place (preserves Drive IDs and Zapier links) or running during a publish hour.",
+            "x": 932, "y": 96
+          },
+          {
+            "id": "n6",
+            "type": "skill",
+            "skillName": "gdrive-batch-sync",
+            "title": "Upload New",
+            "desc": "Add new videos to Drive.",
+            "details": "Upload new cleaned MP4s with 1.5s spacing and 403/429 backoff (10s-60s). Verify exact byte sizes and zero duplicates.",
+            "x": 932, "y": 296
+          },
+          {
+            "id": "n7",
+            "type": "action",
+            "title": "Log & Verify",
+            "desc": "Record results & check counts.",
+            "details": "Log cleanup status per episode after confirmation and confirm Drive file count, byte sizes, and zero duplicates match local cleaned outputs.",
+            "x": 1156, "y": 196
+          }
+        ],
+        "edges": [
+          { "id": "e1", "from": "n1", "to": "n2", "label": "" },
+          { "id": "e2", "from": "n2", "to": "n3", "label": "" },
+          { "id": "e3", "from": "n3", "to": "n4", "label": "" },
+          { "id": "e4", "from": "n4", "to": "n5", "label": "Yes" },
+          { "id": "e5", "from": "n4", "to": "n6", "label": "No" },
+          { "id": "e6", "from": "n5", "to": "n7", "label": "Approved" },
+          { "id": "e7", "from": "n6", "to": "n7", "label": "Done" }
+        ]
+      },
+      {
+        "id": "maha-full",
+        "name": "Mahabharata (With Audit)",
+        "nodes": [
+          {
+            "id": "f1",
+            "type": "trigger",
+            "title": "Start Request",
+            "desc": "Paste link or ask for status.",
+            "details": "Accepts a fresh share.gemini.google link for new episodes OR a request to inspect Zapier Auto Publish runs.",
+            "x": 36, "y": 236
+          },
+          {
+            "id": "f2",
+            "type": "decision",
+            "title": "ZIP Available?",
+            "desc": "Check if a ZIP card exists.",
+            "details": "Inspect in browser and skip unchanged already-owned ZIPs.",
+            "x": 260, "y": 132
+          },
+          {
+            "id": "fa1",
+            "type": "skill",
+            "skillName": "zapier-sheets-tracker",
+            "title": "Check Zap Runs",
+            "desc": "Read latest publish status.",
+            "details": "Read-only audit: list recent Auto Publish runs and fetch condensed step statuses first before inspecting full payloads.",
+            "x": 260, "y": 388
+          },
+          {
+            "id": "f3",
+            "type": "skill",
+            "skillName": "gemini-share-downloader",
+            "title": "Download ZIP",
+            "desc": "Save, check & unzip files.",
+            "details": "Download split ZIP parts (<100 MB), run unzip -t, and extract to your originals folder.",
+            "x": 484, "y": 64
+          },
+          {
+            "id": "f4",
+            "type": "input",
+            "title": "Grab One by One",
+            "desc": "Download single videos instead.",
+            "details": "Fallback when no ZIP card exists: match by filename (DOM may be shuffled), dedupe (1)/(2) copies by byte size, log HTTP 500s.",
+            "x": 484, "y": 200
+          },
+          {
+            "id": "fa2",
+            "type": "approval",
+            "title": "Post Live?",
+            "desc": "Ask before publishing publicly.",
+            "details": "Never trigger Auto Publish live without explicit confirmation (posts publicly to Instagram & YouTube).",
+            "x": 484, "y": 388
+          },
+          {
+            "id": "f5",
+            "type": "skill",
+            "skillName": "media-tag-cleaner",
+            "title": "Clean Tags",
+            "desc": "Strip hidden metadata tags.",
+            "details": "_tag_remover inspect + ffprobe HDR/sub check -> clean (--faststart --strip-sei if non-HDR) -> check (warn, do not block).",
+            "x": 708, "y": 132
+          },
+          {
+            "id": "fa3",
+            "type": "action",
+            "title": "Show Report",
+            "desc": "List step results & links.",
+            "details": "Summarize the 10-step run (capture time -> scan Drive -> temp link -> Zernio publish -> revoke link -> log) and live links.",
+            "x": 708, "y": 388
+          },
+          {
+            "id": "f6",
+            "type": "approval",
+            "title": "Replace Check",
+            "desc": "Ask before overwriting Drive.",
+            "details": "Pause if files already exist in Drive or during scheduled publish hours (example: 8,11,14,17,20,23 IST).",
+            "x": 932, "y": 64
+          },
+          {
+            "id": "f7",
+            "type": "skill",
+            "skillName": "gdrive-batch-sync",
+            "title": "Save to Drive",
+            "desc": "Upload or update videos.",
+            "details": "1.5s spacing, 403/429 backoff (10s-60s), verify exact byte sizes and 0 duplicates.",
+            "x": 932, "y": 200
+          },
+          {
+            "id": "f8",
+            "type": "action",
+            "title": "Log & Verify",
+            "desc": "Save status & confirm 0 errors.",
+            "details": "Record cleanup results safely after confirmation and verify Drive counts and byte sizes match local cleaned copies.",
+            "x": 1156, "y": 132
+          }
+        ],
+        "edges": [
+          { "id": "fe1", "from": "f1", "to": "f2", "label": "New link" },
+          { "id": "fe2", "from": "f1", "to": "fa1", "label": "Status" },
+          { "id": "fe3", "from": "f2", "to": "f3", "label": "Yes" },
+          { "id": "fe4", "from": "f2", "to": "f4", "label": "No" },
+          { "id": "fe5", "from": "f3", "to": "f5", "label": "" },
+          { "id": "fe6", "from": "f4", "to": "f5", "label": "" },
+          { "id": "fe7", "from": "f5", "to": "f6", "label": "Exists" },
+          { "id": "fe8", "from": "f5", "to": "f7", "label": "New" },
+          { "id": "fe9", "from": "f6", "to": "f8", "label": "OK" },
+          { "id": "fe10", "from": "f7", "to": "f8", "label": "" },
+          { "id": "fe11", "from": "fa1", "to": "fa2", "label": "Run?" },
+          { "id": "fe12", "from": "fa1", "to": "fa3", "label": "Read" },
+          { "id": "fe13", "from": "fa2", "to": "fa3", "label": "OK" }
+        ]
+      },
+      {
+        "id": "ex-content",
+        "name": "Content Creator",
+        "nodes": [
+          { "id": "c1", "type": "trigger", "title": "New Idea", "desc": "Give a topic or hook.", "details": "Paste a rough idea, voice note, or series outline in chat.", "x": 48, "y": 196 },
+          { "id": "c2", "type": "agent", "title": "Write Script", "desc": "Draft caption & short script.", "details": "Generate a 60-second vertical script, hook, title, and 5 hashtags.", "x": 284, "y": 196 },
+          { "id": "c3", "type": "agent", "title": "Make Visuals", "desc": "Create cover or scene clips.", "details": "Generate 9:16 artwork or short video clips using your preferred AI video tool.", "x": 520, "y": 196 },
+          { "id": "c4", "type": "approval", "title": "Review Draft", "desc": "Check script & art first.", "details": "Wait for edits or approval before cleaning, staging, or scheduling posts.", "x": 756, "y": 196 },
+          { "id": "c5", "type": "action", "title": "Clean & Stage", "desc": "Strip tags & save to Drive.", "details": "Run media-tag-cleaner and sync into your publishing folder to queue automatically.", "x": 992, "y": 196 }
+        ],
+        "edges": [
+          { "id": "ce1", "from": "c1", "to": "c2", "label": "" },
+          { "id": "ce2", "from": "c2", "to": "c3", "label": "" },
+          { "id": "ce3", "from": "c3", "to": "c4", "label": "" },
+          { "id": "ce4", "from": "c4", "to": "c5", "label": "Approved" }
+        ]
+      }
+    ],
+    "nodes": [],
+    "edges": []
+  }
+  </script>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">YT</div>
+        <input
+          id="flow-name"
+          type="text"
+          value="Automated YT & IG Channel"
+          aria-label="Workflow name"
+          class="flow-name-input"
+        />
+      </div>
+
+      <div class="header-controls">
+        <div class="control-group">
+          <label for="example-select" class="control-label hide-sm">Flow:</label>
+          <select id="example-select" aria-label="Load example flow" class="select-input"></select>
+        </div>
+
+        <label class="toggle-pill" title="Show or hide technical details">
+          <input id="toggle-details" type="checkbox" class="sr-only" />
+          <span class="toggle-track"></span>
+          <span>Details</span>
+        </label>
+
+        <button id="btn-toggle-skills" type="button" class="btn">
+          <span class="btn-dot" style="background:#c026d3"></span>
+          <span>Skills (<span id="skills-count">0</span>)</span>
+        </button>
+
+        <button id="btn-theme" type="button" class="btn" aria-label="Toggle dark mode" title="Toggle light/dark theme">
+          <span id="theme-icon">Dark</span>
+        </button>
+
+        <details class="menu-wrap">
+          <summary class="btn">More ▾</summary>
+          <div class="dropdown-panel">
+            <button id="btn-tidy" type="button" class="dropdown-item">Tidy Layout</button>
+            <button id="btn-reset" type="button" class="dropdown-item">Reset Example</button>
+            <button id="btn-clear" type="button" class="dropdown-item danger">Clear Canvas</button>
+          </div>
+        </details>
+
+        <button id="btn-export" type="button" class="btn btn-primary">Export Prompt</button>
+      </div>
+    </header>
+
+    <!-- Colorful Add-Step Bar -->
+    <div class="palette-bar">
+      <span class="palette-label">+ Add:</span>
+      <div id="palette" class="palette-items"></div>
+      <span class="palette-tip">Tip: Click a dot on a card to connect · Click a line to remove</span>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Skills Drawer (Collapsed by default) -->
+      <aside id="skills-drawer" class="skills-drawer hidden">
+        <div class="drawer-header">
+          <div class="drawer-title-row">
+            <h2 class="drawer-title">Repo Skills</h2>
+            <button id="btn-close-skills" type="button" class="link-btn">Hide</button>
+          </div>
+          <input
+            id="skill-search"
+            type="search"
+            placeholder="Search skills..."
+            aria-label="Search skills"
+            class="field-input"
+          />
+        </div>
+        <div id="skills-list" class="skills-list"></div>
+      </aside>
+
+      <!-- Canvas -->
+      <main class="canvas-scroller" id="canvas-scroller">
+        <div id="canvas-stage" class="canvas-stage">
+          <svg id="edges-svg" class="edges-svg" width="1440" height="640">
+            <g id="edges-layer" class="edges-layer"></g>
+            <path id="temp-edge" d="" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6 5" class="hidden"></path>
+          </svg>
+          <div id="nodes-layer" class="nodes-layer"></div>
+        </div>
+
+        <div id="connect-banner" class="connect-banner hidden">
+          <span>Click another card to connect, or</span>
+          <button id="btn-cancel-connect" type="button" class="link-btn" style="color:#7c3aed;font-weight:600;text-decoration:underline;">Cancel</button>
+        </div>
+
+        <div id="empty-hint" class="empty-hint hidden">
+          <div class="empty-card">
+            <p style="font-weight:600;">Start simple</p>
+            <p class="sub">Pick a <strong>Flow</strong> at the top, or click any colored step above.</p>
+          </div>
+        </div>
+      </main>
+
+      <!-- Slim Inspector -->
+      <aside id="inspector" class="inspector hidden">
+        <div class="insp-stack">
+          <div class="insp-header">
+            <span id="insp-badge" class="node-badge"></span>
+            <div class="insp-actions">
+              <button id="btn-duplicate" type="button" class="btn btn-sm">Copy</button>
+              <button id="btn-delete" type="button" class="btn btn-sm btn-danger">Delete</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="insp-title" class="field-label">Name</label>
+            <input id="insp-title" type="text" class="field-input" />
+          </div>
+
+          <div class="field">
+            <label for="insp-desc" class="field-label">Short summary</label>
+            <textarea id="insp-desc" rows="2" placeholder="One short line..." class="field-textarea"></textarea>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Color / Type</span>
+            <div id="insp-type-swatches" class="swatch-grid"></div>
+          </div>
+
+          <details id="insp-advanced" class="accordion">
+            <summary class="accordion-summary">
+              <span>Extra details (optional)</span>
+              <span class="chev">▸</span>
+            </summary>
+            <div class="accordion-body">
+              <div id="insp-skill-wrap" class="field hidden">
+                <label for="insp-skill" class="field-label">Linked skill</label>
+                <select id="insp-skill" class="field-select"></select>
+              </div>
+              <div class="field">
+                <label for="insp-details" class="field-label">Technical notes / flags</label>
+                <textarea id="insp-details" rows="4" placeholder="Hidden when Details toggle is off..." class="field-textarea"></textarea>
+              </div>
+            </div>
+          </details>
+
+          <details class="accordion" open>
+            <summary class="accordion-summary">
+              <span>Next steps</span>
+              <span class="chev">▸</span>
+            </summary>
+            <div class="accordion-body">
+              <div id="insp-outgoing" class="outgoing-list"></div>
+              <div class="connect-row">
+                <select id="insp-connect-select" class="field-select"></select>
+                <button id="btn-add-edge" type="button" class="btn btn-solid-accent">Link</button>
+              </div>
+            </div>
+          </details>
+
+          <button id="btn-close-insp" type="button" class="btn btn-full">Done</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Status Bar -->
+    <footer class="app-footer">
+      <span id="stats-readout">0 steps · 0 links</span>
+      <div class="footer-right">
+        <span id="save-status">Click any card to edit</span>
+        <a class="footer-link" href="https://github.com/Mohit-0011/automated-yt-ig-channel" target="_blank" rel="noopener noreferrer">GitHub Playbook ↗</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="export-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Export Chat Prompt</h2>
+        <button id="btn-close-modal" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <div class="modal-body">
+        <label class="checkbox-row">
+          <input id="export-include-details" type="checkbox" />
+          <span>Include hidden technical details</span>
+        </label>
+        <textarea id="export-output" readonly rows="14" class="export-textarea"></textarea>
+      </div>
+      <div class="modal-footer">
+        <span id="copy-feedback" class="copy-feedback"></span>
+        <button id="btn-copy-export" type="button" class="btn btn-primary">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (function () {
+      const NODE_W = 192;
+      const NODE_H = 88;
+      const STAGE_W = 1440;
+      const STAGE_H = 640;
+
+      const CORE_TYPES = ['trigger', 'input', 'agent', 'decision', 'loop', 'approval', 'action'];
+      const TYPES = {
+        trigger:  { label: 'Start',   accent: '#7c3aed', tint: 'rgba(124, 58, 237, 0.14)', defaultTitle: 'Start',         defaultDesc: 'Kick off the workflow.' },
+        input:    { label: 'Read',    accent: '#0284c7', tint: 'rgba(2, 132, 199, 0.14)',  defaultTitle: 'Read Inputs',   defaultDesc: 'Fetch files or links.' },
+        agent:    { label: 'AI Step', accent: '#2563eb', tint: 'rgba(37, 99, 235, 0.14)',  defaultTitle: 'Draft Result',  defaultDesc: 'Think, sort, or write.' },
+        decision: { label: 'Check',   accent: '#d97706', tint: 'rgba(217, 119, 6, 0.16)',  defaultTitle: 'Yes or No?',    defaultDesc: 'Pick the next path.' },
+        loop:     { label: 'Repeat',  accent: '#0d9488', tint: 'rgba(13, 148, 136, 0.15)', defaultTitle: 'For Each',      defaultDesc: 'Do this for every item.' },
+        approval: { label: 'Ask Me',  accent: '#e11d48', tint: 'rgba(225, 29, 72, 0.14)',  defaultTitle: 'Ask First',     defaultDesc: 'Wait for my okay.' },
+        action:   { label: 'Done',    accent: '#059669', tint: 'rgba(5, 150, 105, 0.15)',  defaultTitle: 'Save / Finish', defaultDesc: 'Save and confirm done.' },
+        skill:    { label: 'Skill',   accent: '#c026d3', tint: 'rgba(192, 38, 211, 0.14)', defaultTitle: 'Run Skill',     defaultDesc: 'Use a saved skill.' }
+      };
+
+      const CATEGORY_ORDER = [
+        'Intake',
+        'Cleanup',
+        'Storage',
+        'Publishing & Tracking',
+        'Case Study',
+        'Other'
+      ];
+
+      // Theme setup
+      const THEME_KEY = 'yt_ig_flow_theme_v1';
+      const elThemeBtn = document.getElementById('btn-theme');
+      const elThemeIcon = document.getElementById('theme-icon');
+
+      function applyTheme(theme) {
+        const next = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        elThemeIcon.textContent = next === 'dark' ? 'Light' : 'Dark';
+        try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+      }
+
+      (function initTheme() {
+        let saved = '';
+        try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (_) {}
+        if (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          saved = 'dark';
+        }
+        applyTheme(saved || 'light');
+      })();
+
+      elThemeBtn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
+
+      function parseInitialData() {
+        try {
+          const el = document.getElementById('flow-data');
+          if (el && el.textContent.trim()) return JSON.parse(el.textContent);
+        } catch (e) {}
+        return { name: 'Automated YT & IG Channel', skills: [], examples: [], nodes: [], edges: [] };
+      }
+
+      const initialData = parseInitialData();
+      const examples = Array.isArray(initialData.examples) ? initialData.examples : [];
+      const liveSkills = (initialData.skills || []).filter((s) => s && s.name);
+      const STORAGE_KEY = 'yt_ig_flow_simple_v1_' + (examples[0] ? examples[0].id : 'default');
+
+      function deepClone(x) { return JSON.parse(JSON.stringify(x)); }
+
+      function defaultState() {
+        if (examples.length) {
+          return {
+            exampleId: examples[0].id,
+            name: examples[0].name,
+            nodes: deepClone(examples[0].nodes),
+            edges: deepClone(examples[0].edges)
+          };
+        }
+        return { exampleId: '', name: initialData.name || 'My Flow', nodes: deepClone(initialData.nodes || []), edges: deepClone(initialData.edges || []) };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && Array.isArray(p.nodes) && Array.isArray(p.edges)) return p;
+          }
+        } catch (e) {}
+        return defaultState();
+      }
+
+      let state = loadState();
+      let selectedId = null;
+      let connectingFrom = null;
+      let dragState = null;
+      let showDetails = false;
+
+      const elFlowName = document.getElementById('flow-name');
+      const elExampleSelect = document.getElementById('example-select');
+      const elToggleDetails = document.getElementById('toggle-details');
+      const elPalette = document.getElementById('palette');
+      const elSkillsDrawer = document.getElementById('skills-drawer');
+      const elSkillsCount = document.getElementById('skills-count');
+      const elSkillsList = document.getElementById('skills-list');
+      const elSkillSearch = document.getElementById('skill-search');
+      const elStage = document.getElementById('canvas-stage');
+      const elNodes = document.getElementById('nodes-layer');
+      const elEdges = document.getElementById('edges-layer');
+      const elTempEdge = document.getElementById('temp-edge');
+      const elConnectBanner = document.getElementById('connect-banner');
+      const elEmptyHint = document.getElementById('empty-hint');
+      const elStats = document.getElementById('stats-readout');
+      const elSaveStatus = document.getElementById('save-status');
+
+      const elInspector = document.getElementById('inspector');
+      const elInspBadge = document.getElementById('insp-badge');
+      const elInspTitle = document.getElementById('insp-title');
+      const elInspDesc = document.getElementById('insp-desc');
+      const elInspDetails = document.getElementById('insp-details');
+      const elInspAdvanced = document.getElementById('insp-advanced');
+      const elInspSwatches = document.getElementById('insp-type-swatches');
+      const elInspSkillWrap = document.getElementById('insp-skill-wrap');
+      const elInspSkill = document.getElementById('insp-skill');
+      const elInspOutgoing = document.getElementById('insp-outgoing');
+      const elInspConnectSelect = document.getElementById('insp-connect-select');
+
+      const elModal = document.getElementById('export-modal');
+      const elExportOut = document.getElementById('export-output');
+      const elExportDetails = document.getElementById('export-include-details');
+      const elCopyFeedback = document.getElementById('copy-feedback');
+      const elToast = document.getElementById('toast');
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          elSaveStatus.textContent = 'Saved locally';
+        } catch (e) {
+          elSaveStatus.textContent = 'Ready';
+        }
+      }
+
+      function showToast(msg) {
+        elToast.textContent = msg;
+        elToast.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => elToast.classList.add('hidden'), 1600);
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function uid(p) { return p + '_' + Math.random().toString(36).slice(2, 8); }
+      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+      function getNode(id) { return state.nodes.find((n) => n.id === id) || null; }
+      function getSkill(name) { return liveSkills.find((s) => s.name === name) || null; }
+
+      function loadExample(id) {
+        const ex = examples.find((e) => e.id === id);
+        if (!ex) return;
+        state = {
+          exampleId: ex.id,
+          name: ex.name,
+          nodes: deepClone(ex.nodes),
+          edges: deepClone(ex.edges)
+        };
+        selectedId = null;
+        cancelConnect();
+        saveState();
+        render();
+        showToast('Loaded: ' + ex.name);
+      }
+
+      function buildExamples() {
+        elExampleSelect.innerHTML = '';
+        examples.forEach((ex) => {
+          const opt = document.createElement('option');
+          opt.value = ex.id;
+          opt.textContent = ex.name;
+          elExampleSelect.appendChild(opt);
+        });
+        if (state.exampleId && examples.some((e) => e.id === state.exampleId)) {
+          elExampleSelect.value = state.exampleId;
+        }
+      }
+
+      function buildPalette() {
+        elPalette.innerHTML = '';
+        CORE_TYPES.forEach((key) => {
+          const meta = TYPES[key];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.draggable = true;
+          btn.className = 'palette-chip';
+          btn.style.borderColor = meta.accent;
+          btn.style.background = meta.tint;
+          btn.style.color = 'var(--fg)';
+          btn.innerHTML = `<span class="btn-dot" style="background:${meta.accent}"></span>${escapeHtml(meta.label)}`;
+          btn.addEventListener('click', () => {
+            const off = (state.nodes.length % 5) * 24;
+            addNode(key, 64 + off, 72 + off);
+          });
+          btn.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'core', type: key }));
+          });
+          elPalette.appendChild(btn);
+        });
+      }
+
+      function buildSwatches() {
+        elInspSwatches.innerHTML = '';
+        Object.entries(TYPES).forEach(([key, meta]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.type = key;
+          btn.className = 'swatch-btn';
+          btn.style.background = meta.tint;
+          btn.style.borderColor = meta.accent;
+          btn.innerHTML = `<span class="btn-dot" style="background:${meta.accent};width:10px;height:10px;"></span>${escapeHtml(meta.label)}`;
+          btn.addEventListener('click', () => {
+            const n = getNode(selectedId);
+            if (!n) return;
+            n.type = key;
+            if (key !== 'skill') n.skillName = '';
+            saveState();
+            render();
+          });
+          elInspSwatches.appendChild(btn);
+        });
+      }
+
+      function groupSkills(list) {
+        const groups = new Map();
+        list.forEach((s) => {
+          const cat = s.category || 'Other';
+          if (!groups.has(cat)) groups.set(cat, []);
+          groups.get(cat).push(s);
+        });
+        return Array.from(groups.keys())
+          .sort((a, b) => {
+            const ia = CATEGORY_ORDER.indexOf(a);
+            const ib = CATEGORY_ORDER.indexOf(b);
+            return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.localeCompare(b);
+          })
+          .map((cat) => [cat, groups.get(cat).sort((a, b) => a.name.localeCompare(b.name))]);
+      }
+
+      function buildSkillDropdown() {
+        elInspSkill.innerHTML = '<option value="">None</option>';
+        groupSkills(liveSkills).forEach(([cat, items]) => {
+          const og = document.createElement('optgroup');
+          og.label = cat;
+          items.forEach((s) => {
+            const opt = document.createElement('option');
+            opt.value = s.name;
+            opt.textContent = s.name;
+            og.appendChild(opt);
+          });
+          elInspSkill.appendChild(og);
+        });
+      }
+
+      function renderSkillsList() {
+        elSkillsCount.textContent = String(liveSkills.length);
+        const q = (elSkillSearch.value || '').trim().toLowerCase();
+        const filtered = q
+          ? liveSkills.filter((s) => s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q))
+          : liveSkills;
+        elSkillsList.innerHTML = '';
+        if (!filtered.length) {
+          elSkillsList.innerHTML = '<p class="muted-italic" style="padding:8px;">No matching skills.</p>';
+          return;
+        }
+        groupSkills(filtered).forEach(([cat, items]) => {
+          const det = document.createElement('details');
+          det.open = true;
+          det.className = 'skill-group';
+          det.innerHTML = `<summary class="skill-group-summary"><span>${escapeHtml(cat)}</span><span class="skill-group-count">${items.length}</span></summary>`;
+          const wrap = document.createElement('div');
+          wrap.className = 'skill-group-body';
+          items.forEach((s) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.draggable = true;
+            b.className = 'skill-item';
+            b.innerHTML = `<div class="skill-item-top"><span class="btn-dot" style="background:#c026d3"></span><span class="skill-item-name">${escapeHtml(s.name)}</span></div><div class="skill-item-desc">${escapeHtml(s.description)}</div>`;
+            b.addEventListener('click', () => {
+              const off = (state.nodes.length % 5) * 24;
+              addSkillNode(s, 80 + off, 80 + off);
+            });
+            b.addEventListener('dragstart', (e) => {
+              e.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'skill', skillName: s.name }));
+            });
+            wrap.appendChild(b);
+          });
+          det.appendChild(wrap);
+          elSkillsList.appendChild(det);
+        });
+      }
+
+      function addNode(type, x, y) {
+        const meta = TYPES[type] || TYPES.agent;
+        const node = {
+          id: uid('n'), type, skillName: '',
+          title: meta.defaultTitle, desc: meta.defaultDesc, details: '',
+          x: clamp(Math.round(x), 16, STAGE_W - NODE_W - 16),
+          y: clamp(Math.round(y), 16, STAGE_H - NODE_H - 16)
+        };
+        state.nodes.push(node);
+        selectedId = node.id;
+        saveState();
+        render();
+      }
+
+      function addSkillNode(skill, x, y) {
+        const node = {
+          id: uid('s'), type: 'skill', skillName: skill.name,
+          title: skill.name, desc: skill.description, details: '',
+          x: clamp(Math.round(x), 16, STAGE_W - NODE_W - 16),
+          y: clamp(Math.round(y), 16, STAGE_H - NODE_H - 16)
+        };
+        state.nodes.push(node);
+        selectedId = node.id;
+        saveState();
+        render();
+      }
+
+      function addEdge(fromId, toId) {
+        if (!fromId || !toId || fromId === toId) return;
+        if (state.edges.some((e) => e.from === fromId && e.to === toId)) return;
+        state.edges.push({ id: uid('e'), from: fromId, to: toId, label: '' });
+        saveState();
+        render();
+        showToast('Connected');
+      }
+
+      function removeEdge(edgeId) {
+        state.edges = state.edges.filter((e) => e.id !== edgeId);
+        saveState();
+        render();
+      }
+
+      function cancelConnect() {
+        connectingFrom = null;
+        elTempEdge.classList.add('hidden');
+        elConnectBanner.classList.add('hidden');
+      }
+
+      function curvePath(x1, y1, x2, y2) {
+        const dx = Math.max(42, Math.abs(x2 - x1) * 0.45);
+        return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+      }
+
+      function renderEdges() {
+        const svgDefs = [];
+        const usedColors = new Set();
+        state.edges.forEach((edge) => {
+          const from = getNode(edge.from);
+          const color = (from && TYPES[from.type]) ? TYPES[from.type].accent : '#64748b';
+          usedColors.add(color);
+        });
+        usedColors.forEach((c) => {
+          const id = 'arr_' + c.replace('#', '');
+          svgDefs.push(`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${c}"></path></marker>`);
+        });
+        elEdges.innerHTML = `<defs>${svgDefs.join('')}</defs>`;
+
+        state.edges.forEach((edge) => {
+          const from = getNode(edge.from);
+          const to = getNode(edge.to);
+          if (!from || !to) return;
+          const meta = TYPES[from.type] || TYPES.agent;
+          const color = meta.accent;
+          const x1 = from.x + NODE_W;
+          const y1 = from.y + NODE_H / 2;
+          const x2 = to.x;
+          const y2 = to.y + NODE_H / 2;
+          const hi = selectedId && (edge.from === selectedId || edge.to === selectedId);
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', curvePath(x1, y1, x2, y2));
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', color);
+          path.setAttribute('stroke-width', hi ? '3' : '2.25');
+          path.setAttribute('opacity', hi ? '1' : '0.8');
+          path.setAttribute('marker-end', `url(#arr_${color.replace('#', '')})`);
+          path.setAttribute('class', 'edge-path');
+          path.innerHTML = '<title>Click to remove link</title>';
+          path.addEventListener('click', (e) => {
+            e.stopPropagation();
+            removeEdge(edge.id);
+            showToast('Link removed');
+          });
+          elEdges.appendChild(path);
+
+          if (edge.label) {
+            const mx = (x1 + x2) / 2;
+            const my = (y1 + y2) / 2;
+            const w = Math.max(36, edge.label.length * 6.8 + 14);
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            g.setAttribute('class', 'edge-pill');
+            g.addEventListener('click', (e) => { e.stopPropagation(); removeEdge(edge.id); });
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', String(mx - w / 2));
+            rect.setAttribute('y', String(my - 10));
+            rect.setAttribute('width', String(w));
+            rect.setAttribute('height', '20');
+            rect.setAttribute('rx', '10');
+            rect.setAttribute('fill', color);
+            const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            txt.setAttribute('x', String(mx));
+            txt.setAttribute('y', String(my + 4));
+            txt.setAttribute('text-anchor', 'middle');
+            txt.setAttribute('fill', '#ffffff');
+            txt.setAttribute('font-size', '11');
+            txt.setAttribute('font-weight', '600');
+            txt.textContent = edge.label;
+            g.appendChild(rect);
+            g.appendChild(txt);
+            elEdges.appendChild(g);
+          }
+        });
+      }
+
+      function renderNodes() {
+        elNodes.innerHTML = '';
+        elEmptyHint.classList.toggle('hidden', state.nodes.length > 0);
+        state.nodes.forEach((node) => {
+          const meta = TYPES[node.type] || TYPES.agent;
+          const card = document.createElement('div');
+          card.dataset.id = node.id;
+          card.className = 'node-card' + (selectedId === node.id ? ' selected' : '');
+          card.style.left = node.x + 'px';
+          card.style.top = node.y + 'px';
+          card.style.width = NODE_W + 'px';
+          card.style.minHeight = NODE_H + 'px';
+          card.style.borderColor = meta.accent;
+          card.style.setProperty('--node-accent', meta.accent);
+
+          const hasExtra = !!(node.details || node.skillName);
+          const extraHtml = showDetails && hasExtra
+            ? `<div class="node-extra">
+                 ${node.skillName ? `<div class="node-skill-tag" style="color:${meta.accent}">skill: ${escapeHtml(node.skillName)}</div>` : ''}
+                 ${node.details ? `<div>${escapeHtml(node.details)}</div>` : ''}
+               </div>`
+            : '';
+
+          card.innerHTML = `
+            <div class="node-top">
+              <span class="node-badge" style="background:${meta.tint};color:${meta.accent}">${escapeHtml(meta.label)}</span>
+              ${!showDetails && hasExtra ? `<span class="node-hidden-dot" title="Has hidden details — toggle Details above" style="background:${meta.accent}"></span>` : ''}
+            </div>
+            <div class="node-title">${escapeHtml(node.title || 'Step')}</div>
+            <div class="node-desc">${escapeHtml(node.desc || '')}</div>
+            ${extraHtml}
+          `;
+
+          const outPort = document.createElement('button');
+          outPort.type = 'button';
+          outPort.title = 'Click to connect';
+          outPort.setAttribute('aria-label', 'Connect from ' + node.title);
+          outPort.className = 'port-dot';
+          outPort.style.background = meta.accent;
+          outPort.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            connectingFrom = node.id;
+            elTempEdge.setAttribute('stroke', meta.accent);
+            elConnectBanner.classList.remove('hidden');
+            elTempEdge.classList.remove('hidden');
+            updateTempEdge(e.clientX, e.clientY);
+          });
+          outPort.addEventListener('click', (e) => e.stopPropagation());
+          card.appendChild(outPort);
+
+          const inPort = document.createElement('span');
+          inPort.className = 'in-port';
+          inPort.style.borderColor = meta.accent;
+          card.appendChild(inPort);
+
+          card.addEventListener('pointerdown', (e) => {
+            if (e.target === outPort) return;
+            if (connectingFrom) {
+              e.stopPropagation();
+              addEdge(connectingFrom, node.id);
+              cancelConnect();
+              return;
+            }
+            e.stopPropagation();
+            dragState = { id: node.id, startX: e.clientX, startY: e.clientY, origX: node.x, origY: node.y, moved: false };
+            try { card.setPointerCapture(e.pointerId); } catch (_) {}
+          });
+
+          card.addEventListener('pointermove', (e) => {
+            if (!dragState || dragState.id !== node.id) return;
+            const dx = e.clientX - dragState.startX;
+            const dy = e.clientY - dragState.startY;
+            if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragState.moved = true;
+            node.x = clamp(Math.round(dragState.origX + dx), 12, STAGE_W - NODE_W - 12);
+            node.y = clamp(Math.round(dragState.origY + dy), 12, STAGE_H - NODE_H - 12);
+            card.style.left = node.x + 'px';
+            card.style.top = node.y + 'px';
+            renderEdges();
+          });
+
+          card.addEventListener('pointerup', () => {
+            if (!dragState || dragState.id !== node.id) return;
+            const moved = dragState.moved;
+            dragState = null;
+            selectedId = node.id;
+            if (moved) saveState();
+            render();
+          });
+
+          card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (connectingFrom) {
+              addEdge(connectingFrom, node.id);
+              cancelConnect();
+            }
+          });
+
+          elNodes.appendChild(card);
+        });
+      }
+
+      function updateTempEdge(cx, cy) {
+        if (!connectingFrom) return;
+        const from = getNode(connectingFrom);
+        if (!from) return;
+        const rect = elStage.getBoundingClientRect();
+        elTempEdge.setAttribute('d', curvePath(from.x + NODE_W, from.y + NODE_H / 2, cx - rect.left, cy - rect.top));
+      }
+
+      function renderInspector() {
+        elStats.textContent = `${state.nodes.length} steps · ${state.edges.length} links`;
+        const node = selectedId ? getNode(selectedId) : null;
+        elInspector.classList.toggle('hidden', !node);
+        if (!node) return;
+
+        const meta = TYPES[node.type] || TYPES.agent;
+        elInspBadge.textContent = meta.label;
+        elInspBadge.style.background = meta.tint;
+        elInspBadge.style.color = meta.accent;
+
+        elInspTitle.value = node.title || '';
+        elInspDesc.value = node.desc || '';
+        elInspDetails.value = node.details || '';
+        elInspAdvanced.open = showDetails;
+
+        const isSkill = node.type === 'skill';
+        elInspSkillWrap.classList.toggle('hidden', !isSkill);
+        if (isSkill) elInspSkill.value = node.skillName || '';
+
+        Array.from(elInspSwatches.children).forEach((b) => {
+          b.style.boxShadow = b.dataset.type === node.type ? `0 0 0 2px ${meta.accent}` : 'none';
+        });
+
+        const outgoing = state.edges.filter((e) => e.from === node.id);
+        elInspOutgoing.innerHTML = outgoing.length ? '' : '<p class="muted-italic">No links yet.</p>';
+        outgoing.forEach((edge) => {
+          const target = getNode(edge.to);
+          if (!target) return;
+          const row = document.createElement('div');
+          row.className = 'outgoing-row';
+          const top = document.createElement('div');
+          top.className = 'outgoing-top';
+          top.innerHTML = `<span class="outgoing-target">→ ${escapeHtml(target.title)}</span>`;
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'link-btn btn-danger';
+          rm.textContent = 'Remove';
+          rm.addEventListener('click', () => removeEdge(edge.id));
+          top.appendChild(rm);
+          row.appendChild(top);
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.value = edge.label || '';
+          inp.placeholder = 'Label (Yes, No, Approved...)';
+          inp.className = 'field-input';
+          inp.addEventListener('input', () => {
+            edge.label = inp.value;
+            saveState();
+            renderEdges();
+          });
+          row.appendChild(inp);
+          elInspOutgoing.appendChild(row);
+        });
+
+        const cands = state.nodes.filter((n) => n.id !== node.id && !outgoing.some((e) => e.to === n.id));
+        elInspConnectSelect.innerHTML = cands.length
+          ? cands.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join('')
+          : '<option value="">None</option>';
+      }
+
+      function render() {
+        elFlowName.value = state.name || 'My Flow';
+        elToggleDetails.checked = showDetails;
+        renderEdges();
+        renderNodes();
+        renderInspector();
+      }
+
+      function getOrderedNodes() {
+        const inDeg = new Map(state.nodes.map((n) => [n.id, 0]));
+        state.edges.forEach((e) => { if (inDeg.has(e.to)) inDeg.set(e.to, inDeg.get(e.to) + 1); });
+        const queue = state.nodes.filter((n) => inDeg.get(n.id) === 0).sort((a, b) => a.x - b.x || a.y - b.y);
+        const out = [];
+        const seen = new Set();
+        while (queue.length) {
+          const cur = queue.shift();
+          if (seen.has(cur.id)) continue;
+          seen.add(cur.id);
+          out.push(cur);
+          state.edges.filter((e) => e.from === cur.id).forEach((e) => {
+            const nx = getNode(e.to);
+            if (nx && !seen.has(nx.id)) {
+              inDeg.set(nx.id, inDeg.get(nx.id) - 1);
+              if (inDeg.get(nx.id) <= 0) queue.push(nx);
+            }
+          });
+        }
+        state.nodes.forEach((n) => { if (!seen.has(n.id)) out.push(n); });
+        return out;
+      }
+
+      function tidyLayout() {
+        if (!state.nodes.length) return;
+        const lvl = new Map(state.nodes.map((n) => [n.id, 0]));
+        const ordered = getOrderedNodes();
+        ordered.forEach((n) => {
+          const lv = lvl.get(n.id) || 0;
+          state.edges.filter((e) => e.from === n.id).forEach((e) => {
+            if (lvl.has(e.to)) lvl.set(e.to, Math.max(lvl.get(e.to), lv + 1));
+          });
+        });
+        const cols = new Map();
+        ordered.forEach((n) => {
+          const c = lvl.get(n.id) || 0;
+          if (!cols.has(c)) cols.set(c, []);
+          cols.get(c).push(n);
+        });
+        cols.forEach((list, c) => {
+          const h = list.length * NODE_H + (list.length - 1) * 44;
+          const y0 = Math.max(48, Math.round((460 - h) / 2));
+          list.forEach((n, i) => {
+            n.x = clamp(36 + c * 224, 16, STAGE_W - NODE_W - 16);
+            n.y = clamp(y0 + i * (NODE_H + 44), 16, STAGE_H - NODE_H - 16);
+          });
+        });
+        saveState();
+        render();
+        showToast('Tidied');
+      }
+
+      function generatePrompt(includeDetails) {
+        const ordered = getOrderedNodes();
+        const usedSkills = Array.from(new Set(ordered.filter((n) => n.skillName).map((n) => n.skillName)));
+        const lines = [`Run "${state.name || 'My Flow'}" step by step:`, ''];
+        if (usedSkills.length) lines.push(`Skills: ${usedSkills.join(', ')}`, '');
+        ordered.forEach((n, i) => {
+          const meta = TYPES[n.type] || TYPES.agent;
+          lines.push(`${i + 1}. [${meta.label}] ${n.title} — ${n.desc || ''}`);
+          if (includeDetails && n.details) lines.push(`   Details: ${n.details}`);
+          const nexts = state.edges.filter((e) => e.from === n.id).map((e) => {
+            const t = getNode(e.to);
+            return t ? `${e.label ? e.label + ' → ' : ''}${t.title}` : '';
+          }).filter(Boolean);
+          if (nexts.length) lines.push(`   Next: ${nexts.join(' | ')}`);
+        });
+        lines.push('', 'Pause and ask me at every [Ask Me] step before changing or sending anything.');
+        return lines.join('\n');
+      }
+
+      function copyText(text) {
+        const done = (ok) => {
+          elCopyFeedback.textContent = ok ? 'Copied!' : 'Select & copy manually.';
+          setTimeout(() => { elCopyFeedback.textContent = ''; }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => done(true)).catch(() => {
+            try { elExportOut.select(); done(document.execCommand('copy')); } catch (_) { done(false); }
+          });
+        } else {
+          try { elExportOut.select(); done(document.execCommand('copy')); } catch (_) { done(false); }
+        }
+      }
+
+      // Events
+      elFlowName.addEventListener('input', () => { state.name = elFlowName.value; saveState(); });
+      elExampleSelect.addEventListener('change', () => loadExample(elExampleSelect.value));
+      elToggleDetails.addEventListener('change', () => {
+        showDetails = elToggleDetails.checked;
+        render();
+        showToast(showDetails ? 'Showing details' : 'Simple view');
+      });
+
+      document.getElementById('btn-toggle-skills').addEventListener('click', () => elSkillsDrawer.classList.toggle('hidden'));
+      document.getElementById('btn-close-skills').addEventListener('click', () => elSkillsDrawer.classList.add('hidden'));
+      elSkillSearch.addEventListener('input', renderSkillsList);
+
+      elStage.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+      elStage.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const raw = e.dataTransfer.getData('text/plain');
+        if (!raw) return;
+        const rect = elStage.getBoundingClientRect();
+        const x = e.clientX - rect.left - NODE_W / 2;
+        const y = e.clientY - rect.top - NODE_H / 2;
+        try {
+          const p = JSON.parse(raw);
+          if (p.kind === 'skill') {
+            const s = getSkill(p.skillName) || { name: p.skillName, description: '' };
+            addSkillNode(s, x, y);
+          } else if (p.kind === 'core' && TYPES[p.type]) {
+            addNode(p.type, x, y);
+          }
+        } catch (_) {}
+      });
+      elStage.addEventListener('pointermove', (e) => { if (connectingFrom) updateTempEdge(e.clientX, e.clientY); });
+      elStage.addEventListener('click', () => {
+        if (connectingFrom) { cancelConnect(); return; }
+        selectedId = null;
+        render();
+      });
+
+      document.getElementById('btn-cancel-connect').addEventListener('click', cancelConnect);
+      document.getElementById('btn-tidy').addEventListener('click', (e) => { e.target.closest('details').open = false; tidyLayout(); });
+      document.getElementById('btn-reset').addEventListener('click', (e) => {
+        e.target.closest('details').open = false;
+        if (state.exampleId && examples.some((ex) => ex.id === state.exampleId)) loadExample(state.exampleId);
+        else loadExample(examples[0] && examples[0].id);
+      });
+      document.getElementById('btn-clear').addEventListener('click', (e) => {
+        e.target.closest('details').open = false;
+        state = { exampleId: '', name: state.name || 'My Flow', nodes: [], edges: [] };
+        selectedId = null;
+        cancelConnect();
+        saveState();
+        render();
+        showToast('Canvas cleared');
+      });
+
+      document.getElementById('btn-export').addEventListener('click', () => {
+        elExportDetails.checked = showDetails;
+        elExportOut.value = generatePrompt(elExportDetails.checked);
+        elCopyFeedback.textContent = '';
+        elModal.classList.remove('hidden');
+      });
+      elExportDetails.addEventListener('change', () => { elExportOut.value = generatePrompt(elExportDetails.checked); });
+      document.getElementById('btn-close-modal').addEventListener('click', () => elModal.classList.add('hidden'));
+      document.getElementById('btn-copy-export').addEventListener('click', () => copyText(elExportOut.value));
+      elModal.addEventListener('click', (e) => { if (e.target === elModal) elModal.classList.add('hidden'); });
+
+      elInspTitle.addEventListener('input', () => { const n = getNode(selectedId); if (!n) return; n.title = elInspTitle.value; saveState(); renderNodes(); renderEdges(); });
+      elInspDesc.addEventListener('input', () => { const n = getNode(selectedId); if (!n) return; n.desc = elInspDesc.value; saveState(); renderNodes(); });
+      elInspDetails.addEventListener('input', () => { const n = getNode(selectedId); if (!n) return; n.details = elInspDetails.value; saveState(); renderNodes(); });
+      elInspSkill.addEventListener('change', () => {
+        const n = getNode(selectedId);
+        if (!n) return;
+        n.skillName = elInspSkill.value;
+        saveState();
+        renderNodes();
+      });
+      document.getElementById('btn-add-edge').addEventListener('click', () => {
+        const t = elInspConnectSelect.value;
+        if (selectedId && t) addEdge(selectedId, t);
+      });
+      document.getElementById('btn-delete').addEventListener('click', () => {
+        if (!selectedId) return;
+        state.nodes = state.nodes.filter((n) => n.id !== selectedId);
+        state.edges = state.edges.filter((e) => e.from !== selectedId && e.to !== selectedId);
+        selectedId = null;
+        saveState();
+        render();
+        showToast('Deleted');
+      });
+      document.getElementById('btn-duplicate').addEventListener('click', () => {
+        const n = getNode(selectedId);
+        if (!n) return;
+        const c = {
+          ...deepClone(n),
+          id: uid('n'),
+          title: n.title + ' (copy)',
+          x: clamp(n.x + 28, 16, STAGE_W - NODE_W - 16),
+          y: clamp(n.y + 28, 16, STAGE_H - NODE_H - 16)
+        };
+        state.nodes.push(c);
+        selectedId = c.id;
+        saveState();
+        render();
+        showToast('Copied');
+      });
+      document.getElementById('btn-close-insp').addEventListener('click', () => { selectedId = null; render(); });
+
+      buildExamples();
+      buildPalette();
+      buildSwatches();
+      buildSkillDropdown();
+      renderSkillsList();
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+# Media & batch archives
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.zip
+*.tar.gz
+
+# Generated reports & spreadsheets
+reports/
+drive_sync*.json
+*.xlsx
+*.csv
+
+# Secrets, tokens & environment files
+.env
+.env.*
+tokens/
+*_token*
+*credentials*.json
+
+# Local tool clones & Python caches
+_tag_remover/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
